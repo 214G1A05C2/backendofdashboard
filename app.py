@@ -1,4 +1,5 @@
 import logging
+import os
 from fastapi import FastAPI, Request 
 from fastapi.responses import JSONResponse
 from database import init_db
@@ -11,6 +12,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__) #Configures application-wide logging.
+
+
+def _get_cors_origins() -> list[str]:
+    raw = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    )
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
 
@@ -30,12 +39,7 @@ app = FastAPI(title="Healthcare Intent Analytics", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
-    ],
+    allow_origins=_get_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
